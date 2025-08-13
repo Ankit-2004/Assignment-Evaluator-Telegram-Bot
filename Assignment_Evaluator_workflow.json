@@ -1,0 +1,1057 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -32
+      ],
+      "id": "aa9950fd-59bd-4c1b-9f2d-7d42076c0197",
+      "name": "Telegram Trigger",
+      "webhookId": "e5851ed3-8860-4637-89f2-b4350c023548",
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.document.file_id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        -256
+      ],
+      "id": "ca8a3f2f-0302-4701-9024-7bf8854291a3",
+      "name": "Get a file",
+      "webhookId": "c99526b6-b2d7-40c8-9959-d83b803521f5",
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('If2').first().json.callback_query.message.chat.id }}",
+        "text": "={{ $json.cleanedSummary }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        144
+      ],
+      "id": "aa2385c8-4d42-40b0-ae5a-f02a5caac5ce",
+      "name": "Send a text message",
+      "webhookId": "2e66aa54-c419-4ef5-b5f0-aadff3a25366",
+      "alwaysOutputData": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.callback_query.message.chat.id }}",
+        "text": "Please enter your email address to receive the feedback 📧",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        -64
+      ],
+      "id": "980d7462-d02a-4701-ba5e-46ca878484d3",
+      "name": "Send a text message2",
+      "webhookId": "814f1faf-b26c-4863-a864-2b0170c90256",
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "01bf3e86-ea67-4087-b94c-6b79e40ce3db",
+              "leftValue": "={{ $json.callback_query.data }}",
+              "rightValue": "=gmail",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        -96
+      ],
+      "id": "33fb2a9d-8526-406f-a06d-1e7f2c5d967f",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "94b80e83-9b18-4a69-b975-0a50589e8f99",
+              "leftValue": "={{ $json.callback_query.data }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -96
+      ],
+      "id": "fef32a61-58dc-4554-9f5c-e97c5b51bbed",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "subject": "Assignment Evaluation Report",
+        "message": "=Hello Student, Here is your assignment feedback:  {{ $json.Summary }}.... Thank you!",
+        "toList": [
+          "={{ $('Edit Fields3').item.json.message.text }}"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Send Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        592,
+        368
+      ],
+      "id": "aa89f034-0ff9-40cb-92e5-a042e5ff58ff"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c5226b77-610d-4c6e-b1a0-f1305bb3ca18",
+              "name": "email",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "17a24ccb-ba50-4acf-b47a-2d2e48c91527",
+              "name": "summary",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        144
+      ],
+      "id": "96959b25-47d3-49c8-adfc-bb75e234d02e",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.document }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "cf2b9809-e2d8-4c2e-8e4f-0f81be67d5bc"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a9d9df5c-31e1-4b89-9fdb-5fa753eb02bc",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "@",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b6b5683a-3c6d-4134-8bf7-0534863255fb",
+                    "leftValue": "={{ $json.callback_query.data }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0bf7a4a6-2446-4144-bfd1-90b9d2e46188",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        -64
+      ],
+      "id": "5b9d78b4-4c85-4b3a-8e14-46baf1fde406",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app3asRiQTbAz6tsT",
+          "mode": "list",
+          "cachedResultName": "Untitled Base",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl7aNn8PkHvN4Nfl",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT/tbl7aNn8PkHvN4Nfl"
+        },
+        "filterByFormula": "={{ $json.message.chat.id }}",
+        "returnAll": false,
+        "limit": 1,
+        "options": {
+          "fields": [
+            "Summary"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        368
+      ],
+      "id": "7560f672-67ae-4940-8b7d-d024119fd182",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "UV2Av2Fw5ZnsHV0x",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Email sent ! Thanks 😃",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        368
+      ],
+      "id": "272ebc4e-d79b-487c-8960-09e90c496f75",
+      "name": "Send a text message3",
+      "webhookId": "cd5d771e-763e-4571-8f3c-b81fe12dfcef",
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": " Hey there! 👋 I am an assignment evaluator bot designed by Ankit. Send me an assigment and i will evaluate it for you.... 👀 Note:- send only in text or pdf format! ⚠️",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        240
+      ],
+      "id": "390cb317-2348-4be5-8c28-84981045f9d0",
+      "name": "Send a text message4",
+      "webhookId": "40de442e-c471-44df-b58a-da09586dfdab",
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Please wait.. Evaluating your Assignment...",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        -256
+      ],
+      "id": "c777c603-d100-4e16-bf1f-f9076cd76104",
+      "name": "Send a text message5",
+      "webhookId": "c1ed8ebd-8bbf-4b87-b85d-c5f615ef6ab4",
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        -176
+      ],
+      "id": "24ba4100-0830-465b-8ee8-28ece76f88d9",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=✅ Assignment evaluation complete!  How would you like to receive the feedback?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📧 Gmail",
+                    "additionalFields": {
+                      "callback_data": "gmail"
+                    }
+                  },
+                  {
+                    "text": "💬 Telegram",
+                    "additionalFields": {
+                      "callback_data": "telegram"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        368
+      ],
+      "id": "9c292a20-b3ba-4cf4-8369-9ad947eacbe1",
+      "name": "Send a text message1",
+      "webhookId": "877680e4-44bd-4988-ac77-255c3738fe83",
+      "credentials": {
+        "telegramApi": {
+          "id": "Apo3DurLAgVIQahe",
+          "name": "assignment evaluator bot 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app3asRiQTbAz6tsT",
+          "mode": "list",
+          "cachedResultName": "Untitled Base",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl7aNn8PkHvN4Nfl",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT/tbl7aNn8PkHvN4Nfl"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.fields.Name }}",
+            "Summary": "={{ $json.fields.Summary }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1792,
+        144
+      ],
+      "id": "46374eaa-1e84-4f8f-b5b5-a4bc94c04b37",
+      "name": "Update record"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app3asRiQTbAz6tsT",
+          "mode": "list",
+          "cachedResultName": "Untitled Base",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl7aNn8PkHvN4Nfl",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT/tbl7aNn8PkHvN4Nfl"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Get a file').item.json.result.file_id }}",
+            "Summary": "={{ $json.content.parts[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        -64
+      ],
+      "id": "144d201c-b686-4bc6-b93a-aa4d7a1b276e",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "UV2Av2Fw5ZnsHV0x",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app3asRiQTbAz6tsT",
+          "mode": "list",
+          "cachedResultName": "Untitled Base",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl7aNn8PkHvN4Nfl",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://airtable.com/app3asRiQTbAz6tsT/tbl7aNn8PkHvN4Nfl"
+        },
+        "filterByFormula": "Name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        144
+      ],
+      "id": "3ea43ed3-4d37-42a1-879d-a7f3bb0af595",
+      "name": "Search records1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "UV2Av2Fw5ZnsHV0x",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Remove brackets and special characters from the Summary field\nconst cleanedSummary = $json.Summary.replace(/[\\[\\]{}\"\\\\,:]/g, '');\nreturn [{ cleanedSummary }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        144
+      ],
+      "id": "17303833-5f36-4bba-81b2-e4cd927e0d20",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "929653d2-09e6-44ba-8c83-be54d20580fa",
+              "leftValue": "={{ $json.result.file_path }}",
+              "rightValue": ".txt",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        -256
+      ],
+      "id": "86b2b10d-2484-4ca6-86ef-d4c25d7f4674",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        -352
+      ],
+      "id": "d7fc1222-668d-46eb-a431-81c1e0ba3c92",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=you are given a document . {{ $json.text }} summarize it and give 3 breif points . remove special characters and give neat and clean output."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1616,
+        -256
+      ],
+      "id": "866b6da2-08d3-4b05-a865-6fe79696a8b1",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "LxKOAQ9IX1SUI92A",
+          "name": "OpenAi account 7"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 173111964,
+          "message": {
+            "message_id": 480,
+            "from": {
+              "id": 5961063881,
+              "is_bot": false,
+              "first_name": "Ankit",
+              "last_name": "Yadav",
+              "username": "ankit40875",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 5961063881,
+              "first_name": "Ankit",
+              "last_name": "Yadav",
+              "username": "ankit40875",
+              "type": "private"
+            },
+            "date": 1754603167,
+            "document": {
+              "file_name": "Sample_Assignment_AI.pdf",
+              "mime_type": "application/pdf",
+              "file_id": "BQACAgUAAxkBAAIB4GiVHp-RgcBGG8AKLyhk-eBrqE5HAAJpGAAC3yuoVJkllp2OahyqNgQ",
+              "file_unique_id": "AgADaRgAAt8rqFQ",
+              "file_size": 2402
+            }
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search records1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Gmail": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message4": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message5": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d218cd01-6e92-464f-8974-49f2caaae496",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dbf8844b0ffb2f0a1a0d58a7bf31d9875bd911f7a49d90d732b26fb52cbaa74b"
+  },
+  "id": "QUgwo8WCmihPqeSZ",
+  "tags": []
+}
